@@ -52,7 +52,6 @@
     elmPackages.elm-format
 
     # Go
-    fzf
     go
 
     # OCaml
@@ -84,7 +83,6 @@
     dotnetCorePackages.sdk_11_0
 
     # Editor
-    emacs-nox
     helix
 
     # Util
@@ -124,7 +122,14 @@
     #   org.gradle.console=verbose
     #   org.gradle.daemon.idletimeout=3600000
     # '';
+
+    ".emacs".source = ./dotfiles/emacs.el;
   };
+
+  xdg.dataFile."bash-completion/completions/zellij".source =
+    pkgs.runCommand "zellij-bash-completion" { nativeBuildInputs = [ pkgs.zellij ]; } ''
+      HOME="$TMPDIR" zellij setup --generate-completion bash > "$out"
+    '';
 
   # Home Manager can also manage your environment variables through
   # 'home.sessionVariables'. These will be explicitly sourced when using a
@@ -161,6 +166,7 @@
   # Bash
   programs.bash = {
     enable = true;
+    enableCompletion = true;
     shellAliases = {
       df = "df -h";
       ll = "ls -alh";
@@ -174,12 +180,114 @@
     '';
   };
 
+  programs.readline = {
+    enable = true;
+    variables = {
+      completion-ignore-case = true;
+      completion-map-case = true;
+      show-all-if-ambiguous = true;
+      colored-stats = true;
+      colored-completion-prefix = true;
+      visible-stats = true;
+      mark-symlinked-directories = true;
+    };
+  };
+
+  programs.fzf = {
+    enable = true;
+    enableBashIntegration = true;
+  };
+
+  programs.starship = {
+    enable = true;
+    enableBashIntegration = true;
+    settings = {
+      command_timeout = 1500;
+      c.disabled = false;
+      cpp.disabled = false;
+      custom = {
+        clojure = {
+          description = "Clojure CLI version";
+          detect_files = [ "deps.edn" "project.clj" "bb.edn" ];
+          detect_extensions = [ "clj" "cljs" "cljc" ];
+          command = "clojure --version | awk '{ print \"v\" $NF }'";
+          symbol = "clj ";
+          style = "bold green";
+          format = "via [$symbol($output )]($style)";
+        };
+        racket = {
+          description = "Racket version";
+          detect_files = [ "info.rkt" ];
+          detect_extensions = [ "rkt" "rktl" "scrbl" ];
+          command = "racket --version | grep -oE 'v[0-9.]+' | head -n 1";
+          symbol = "rkt ";
+          style = "bold red";
+          format = "via [$symbol($output )]($style)";
+        };
+        chez = {
+          description = "Chez Scheme version";
+          detect_extensions = [ "ss" "sls" "sps" "scm" ];
+          command = "scheme --version 2>&1 | sed 's/^/v/'";
+          symbol = "chez ";
+          style = "bold yellow";
+          format = "via [$symbol($output )]($style)";
+        };
+        sbcl = {
+          description = "SBCL version";
+          detect_extensions = [ "lisp" "asd" ];
+          command = "sbcl --version | awk '{ print \"v\" $2 }'";
+          symbol = "sbcl ";
+          style = "bold cyan";
+          format = "via [$symbol($output )]($style)";
+        };
+        lean = {
+          description = "Lean toolchain pinned by lean-toolchain";
+          detect_files = [ "lean-toolchain" ];
+          command = "sed 's/^.*://' lean-toolchain";
+          symbol = "lean ";
+          style = "bold blue";
+          format = "via [$symbol($output )]($style)";
+        };
+      };
+    };
+  };
+
   # Yazi
   programs.yazi = {
     enable = true;
     package = pkgs.yazi.override {
       _7zz = pkgs._7zz-rar;  # Support for RAR extraction
     };
+  };
+
+  programs.emacs = {
+    enable = true;
+    package = pkgs.emacs-nox;
+    extraPackages = epkgs: with epkgs; [
+      alchemist
+      dotenv-mode
+      dune
+      elixir-mode
+      erlang
+      haskell-mode
+      helm
+      lsp-haskell
+      lsp-mode
+      multiple-cursors
+      neotree
+      nix-mode
+      ob-rust
+      ob-typescript
+      ocamlformat
+      ocp-indent
+      opam
+      org-bullets
+      org-roam
+      rust-mode
+      transpose-frame
+      vterm
+      zig-mode
+    ];
   };
 
   # Java
