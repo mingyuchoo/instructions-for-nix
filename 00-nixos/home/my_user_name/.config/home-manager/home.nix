@@ -24,6 +24,7 @@
     # AI CLI Tools
     codex
     claude-code
+    antigravity-cli
 
     # C/C++
     clang
@@ -87,7 +88,9 @@
     helix
 
     # Util
+    btop
     direnv
+    htop
     ifuse
     inotify-tools
     tmux
