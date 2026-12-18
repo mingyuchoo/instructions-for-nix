@@ -1,4 +1,4 @@
-{ config, pkgs, ... }:
+{ config, pkgs, lib, ... }:
 
 {
   # Home Manager needs a bit of information about you and the paths it should
@@ -29,6 +29,7 @@
     # C/C++
     clang
     clang-tools
+    lld
     clojure
     cmake
 
@@ -175,9 +176,23 @@
       sbcl = "rlwrap sbcl";
       update = "sudo nixos-rebuild switch";
     };
-    initExtra = ''
-    test -r "$HOME/.opam/opam-init/init.sh" && . "$HOME/.opam/opam-init/init.sh" > /dev/null 2> /dev/null || true
-    '';
+    initExtra = lib.mkMerge [
+      (lib.mkOrder 50 ''
+        source -- "${pkgs.blesh}/share/blesh/ble.sh" --attach=none
+      '')
+      (lib.mkOrder 150 ''
+        if [[ ''${BLE_VERSION-} ]]; then
+          ble-import -d integration/fzf-completion
+          ble-import -d integration/fzf-key-bindings
+        fi
+      '')
+      ''
+        test -r "$HOME/.opam/opam-init/init.sh" && . "$HOME/.opam/opam-init/init.sh" > /dev/null 2> /dev/null || true
+      ''
+      (lib.mkOrder 2000 ''
+        [[ ! ''${BLE_VERSION-} ]] || ble-attach
+      '')
+    ];
   };
 
   programs.readline = {
@@ -195,7 +210,7 @@
 
   programs.fzf = {
     enable = true;
-    enableBashIntegration = true;
+    enableBashIntegration = false;
   };
 
   programs.starship = {
