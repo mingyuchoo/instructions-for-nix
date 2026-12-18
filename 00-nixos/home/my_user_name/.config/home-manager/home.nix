@@ -96,7 +96,6 @@
     tmux
     unzip
     wget
-    yazi
     zellij
     zip
 
@@ -169,12 +168,20 @@
       nix-repl = "nix repl --expr 'import <nixpkgs>{}'";
       sbcl = "rlwrap sbcl";
       update = "sudo nixos-rebuild switch";
-      y = "yazi";
     };
     initExtra = ''
     test -r "$HOME/.opam/opam-init/init.sh" && . "$HOME/.opam/opam-init/init.sh" > /dev/null 2> /dev/null || true
     '';
   };
+
+  # Yazi
+  programs.yazi = {
+    enable = true;
+    package = pkgs.yazi.override {
+      _7zz = pkgs._7zz-rar;  # Support for RAR extraction
+    };
+  };
+
   # Java
   programs.java = {
     enable = true;
