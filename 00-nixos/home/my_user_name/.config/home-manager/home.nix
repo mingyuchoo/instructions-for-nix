@@ -79,6 +79,9 @@
     # Lean
     elan
 
+    # .NET SDK 11.0
+    dotnetCorePackages.sdk_11_0
+
     # Editor
     emacs-nox
     helix
@@ -139,7 +142,12 @@
   #
   home.sessionVariables = {
     EDITOR = "emacs";
+    DOTNET_ROOT = "${pkgs.dotnetCorePackages.sdk_11_0}/share/dotnet";
   };
+
+  home.sessionPath = [
+    "$HOME/.dotnet/tools"
+  ];
 
   nixpkgs.config = {
     allowUnfree = true;
