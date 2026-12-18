@@ -13,62 +13,97 @@
   # You should not change this value, even if you update Home Manager. If you do
   # want to update the value, then make sure to first check the Home Manager
   # release notes.
-  home.stateVersion = "25.05"; # Please read the comment before changing.
+  home.stateVersion = "26.11"; # Please read the comment before changing.
 
   # The home.packages option allows you to install Nix packages into your
   # environment.
   home.packages = with pkgs; [
+    # Application
+    telegram-desktop
+
+    # AI CLI Tools
+    codex
+    claude-code
+
+    # C/C++
     clang
     clang-tools
-    claude-code
     clojure
     cmake
-    codex
-    elixir_1_19
-    erlang_28
-    fish
-    fzf
-    gemini-cli
-    git
-    go
-    gnumake
+
+    # Haskell
     haskell.compiler.ghc9103
-    haskell.packages.ghc9103.cabal-install
-    haskell.packages.ghc9103.ghcid
     haskell.packages.ghc9103.haskell-language-server
-    haskell.packages.ghc9103.hlint
-    haskell.packages.ghc9103.hoogle
-    haskell.packages.ghc9103.stylish-haskell
+    cabal-install
+    ghcid
+    hlint
+    stack
+    stylish-haskell
     haskellPackages.hindent
-    haskellPackages.stack
+    haskellPackages.hoogle
+
+    # JavaScript Runtime
+    nodejs
+    bun
+
+    # Elm
+    elmPackages.elm
+    elmPackages.elm-format
+
+    # Go
+    fzf
+    go
+
+    # OCaml
+    opam
+    ocaml-ng.ocamlPackages_5_5.ocaml
+    ocaml-ng.ocamlPackages_5_5.findlib
+    ocaml-ng.ocamlPackages_5_5.dune_3
+    ocaml-ng.ocamlPackages_5_5.ocaml-lsp
+    ocaml-ng.ocamlPackages_5_5.odoc
+    ocaml-ng.ocamlPackages_5_5.ocamlformat
+    ocaml-ng.ocamlPackages_5_5.utop
+
+    # Java
+    openjdk27
+
+    # Rust
+    rustup
+
+    # LISP and Scheme
+    chez
+    racket
+    rlwrap
+    sbcl
+
+    # Lean
+    elan
+
+    # Editor
+    emacs-nox
     helix
+
+    # Util
+    direnv
     ifuse
     inotify-tools
-    ocaml
-    opam
-    direnv
-    emacs-nox
-    openjdk25
-    rlwrap
-    rustup
-    sbcl
-    stumpwm
-    telegram-desktop
     tmux
     unzip
     wget
     yazi
     zellij
     zip
+
     ## for building
     dbus
+    git
     glib
+    gnumake
     gtk3
     libsoup_3
     librsvg
     openssl
     pkg-config
-    webkitgtk_4_1
   ];
 
   # Home Manager is pretty good at managing dotfiles. The primary way to manage
@@ -120,24 +155,19 @@
       df = "df -h";
       ll = "ls -alh";
       la = "ls -A";
-      nr = "nix repl --expr 'import <nixpkgs>{}'";
+      nix-repl = "nix repl --expr 'import <nixpkgs>{}'";
       sbcl = "rlwrap sbcl";
       update = "sudo nixos-rebuild switch";
       y = "yazi";
     };
-    bashrcExtra = ''
-      nix-run() {
-        local pkg="$1"
-        shift
-        nix run "nixpkgs#$pkg" -- "$@"
-      }
+    initExtra = ''
+    test -r "$HOME/.opam/opam-init/init.sh" && . "$HOME/.opam/opam-init/init.sh" > /dev/null 2> /dev/null || true
     '';
   };
-
   # Java
   programs.java = {
     enable = true;
-    package = pkgs.openjdk25;
+    package = pkgs.openjdk27;
 
   };
 }
